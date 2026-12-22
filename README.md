@@ -77,7 +77,7 @@ The simulation requires a set of parameters provided in a dictionary format. Bel
 | `vmax` | `dict` | Maximum vibrational quantum number for each mode. |
 | `t1_step`, `t2_step`, `t3_step` | `float` | Time steps for each delay time (fs). |
 | `t1_points`, `t2_points`, `t3_points` | `int` | Number of time points for each delay. |
-| `bath_t1t3_disorder`, `bath_t2_disorder` | `float` | Spectral diffusion parameters (cm⁻¹). |
+| `bath_t1t3_disorder`, `bath_t2_disorder` | `float` | Spectral diffusion parameters: rms amplitude of the frequency fluctuations (cm⁻¹). In the static limit this is the standard deviation of a Gaussian line. |
 | `bath_t1t3_time`, `bath_t2_time` | `float` | Bath correlation times (fs). |
 | `padding value` | `int` | Number of points for zero-padding in Fourier transforms. |
 | `temperature` | `float` | Parameter dictating thermal populations in initial state (Boltzmann distribution). |
@@ -99,9 +99,9 @@ t1_points = 62
 t3_step = 3
 t3_points = 62
 padding value = 256
-bath_t1t3_disorder = 1300
+bath_t1t3_disorder = 207
 bath_t1t3_time = 40
-bath_t2_disorder = 125
+bath_t2_disorder = 20
 bath_t2_time = 300
 temperature = 300
 
@@ -123,4 +123,4 @@ If you use this code in your research, please cite:
 This project is licensed under the MIT License. See LICENSE for details.
 
 ### **Contact**
-For questions or contributions, please reach out to Jon Schultz (jonathan.schultz@duke.edu)
+For questions or contributions, please reach out to Jon Schultz (jschult3@nccu.edu)

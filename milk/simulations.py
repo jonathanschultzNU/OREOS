@@ -16,11 +16,33 @@ Functions:
 import numpy as np
 import numpy.matlib
 import scipy.optimize
+from math import pi
 from milk.signal_processing import multcompreal, response_FFT
 from milk.operational import print_to_log_file
 from scipy import constants
 
 clight = 2.9979*10**(-5) # speed of light[cm/fs]
+
+# . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 
+
+def kubo_lineshape(t, disorder, corr_time):
+    """
+    Kubo (overdamped Brownian oscillator) lineshape factor exp(-g(t)), with
+
+        g(t) = (Delta*tau)**2 * (exp(-t/tau) + t/tau - 1),   Delta = 2*pi*c*disorder.
+
+    Parameters:
+        t (ndarray): Time [fs].
+        disorder (float): rms amplitude of the frequency fluctuations [cm^-1]. In the
+            static limit (t << tau) the factor is exp(-Delta**2 t**2 / 2), a Gaussian line
+            of standard deviation `disorder` in cm^-1.
+        corr_time (float): Correlation time tau of the fluctuations [fs].
+
+    Returns:
+        ndarray: exp(-g(t)), same shape as t.
+    """
+    delta = 2*pi*clight*disorder    # [rad/fs]
+    return np.exp(-(delta**2) * (corr_time**2) * (np.exp(-t/corr_time) + t/corr_time - 1))
 
 # . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 
 
@@ -236,22 +258,22 @@ def process_time_domain_response(p, R, Rt1t3, H, logfilename):
     
     print_to_log_file(logfilename,'Beginning signal processing...')
     
-    b = {'bfluct': p['bath_t1t3_disorder'] * clight,     # [1/fs]
-         'btime': p['bath_t1t3_time'],                   # [fs]
-         'bt2fluct': p['bath_t2_disorder'] * clight,     # [1/fs]
-         'bt2time': p['bath_t2_time'],                   # [fs]
+    # bath_*_disorder is the rms fluctuation amplitude in cm^-1 (see kubo_lineshape)
+    b = {'bfluct': 2*pi * p['bath_t1t3_disorder'] * clight,     # [rad/fs]
+         'btime': p['bath_t1t3_time'],                          # [fs]
+         'bt2fluct': 2*pi * p['bath_t2_disorder'] * clight,     # [rad/fs]
+         'bt2time': p['bath_t2_time'],                          # [fs]
          'T1mesh': np.meshgrid(R['t1'],R['t1'], indexing='ij'), # Generate arrays for lineshape function (w1 and w3 domains)
          'T3mesh': np.meshgrid(R['t3'],R['t3'], indexing='ij')
          }                 
 
-    b['t1t3ls'] = np.exp(-(b['bfluct'] ** 2) * (b['btime'] ** 2) * (
-                  np.exp(-((b['T1mesh'][1] + b['T3mesh'][0]) / b['btime'])) + (
-                  (b['T1mesh'][1] + b['T3mesh'][0]) / b['btime'] - 1)))
+    b['t1t3ls'] = kubo_lineshape(b['T1mesh'][1] + b['T3mesh'][0],
+                                 p['bath_t1t3_disorder'], b['btime'])
     
     b['t1t3ls3D'] = np.dstack([b['t1t3ls']] * R['nt2'])
 
            
-    b['t2ls'] = np.exp(-(b['bt2fluct']**2)*(b['bt2time']**2)*(np.exp(-(R['t2'])/b['bt2time'])+((R['t2'])/b['bt2time'])-1))
+    b['t2ls'] = kubo_lineshape(R['t2'], p['bath_t2_disorder'], b['bt2time'])
     b['t2ls2'] = np.ones([R['nt1'], R['nt3'], R['nt2']], dtype=float)
     b['t2ls3D'] = np.multiply(b['t2ls2'], b['t2ls'])
     b['relaxmat'] = np.multiply(b['t1t3ls3D'].copy(), b['t2ls3D'].copy())

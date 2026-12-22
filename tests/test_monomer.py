@@ -115,5 +115,5 @@ def test_monomer_vibronic_peak_spacing(logfile):
     idx = np.where(is_peak)[0] + 1
     top2 = np.sort(w1[idx[np.argsort(diag[idx])[-2:]]])
 
-    assert abs(top2[0] - E1) <= 1.5 * dw
+    assert abs(top2[0] - E1) <= 0.5 * dw
     assert abs((top2[1] - top2[0]) - VIB) <= 1.5 * dw
