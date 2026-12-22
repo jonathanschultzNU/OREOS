@@ -91,15 +91,21 @@ def response_FFT(p, R, Rt1t3d):
     for j in range(R['rnum']):
         Rw1w3[str(j+1)] = np.zeros([R['nw1'],R['nw3'],R['nt2']],dtype=complex)
 
+    # The frequency axes put zero (rotating-frame) frequency at index n/2. Flipping an FFT
+    # output with rot90 maps index k to n-1-k rather than to -k (mod n); the roll by one
+    # bin along both axes completes the map k -> -k, so that zero frequency lands at n/2
+    # instead of n/2 - 1 (every peak was otherwise one bin low on both axes).
     for k in range(R['nt2']):
         for j in range(R['rnum']):
             temp = np.fft.fft2(np.pad(Rt1t3c[str(j+1)][:,:,k].copy(), (0, R['nw3']-R['nt3']), 'constant'))
             if j+1 == 1 or j+1 == 4:
-                Rw1w3[str(j+1)][:,:,k] = np.fft.fftshift(np.rot90(temp,2))
+                flipped = np.rot90(temp,2)
                 
             elif j+1 == 2 or j+1 == 3:
                 temp2 = np.fliplr(np.roll(temp.copy(),-1,axis=1)) 
-                Rw1w3[str(j+1)][:,:,k] = np.fft.fftshift(np.rot90(temp2,2))
+                flipped = np.rot90(temp2,2)
+                
+            Rw1w3[str(j+1)][:,:,k] = np.fft.fftshift(np.roll(flipped, 1, axis=(0, 1)))
     
     R.update({'Rw1w3Rephasing': np.sum([Rw1w3['2'], 
                                         Rw1w3['3']], axis=0),
