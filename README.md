@@ -123,4 +123,4 @@ If you use this code in your research, please cite:
 This project is licensed under the MIT License. See LICENSE for details.
 
 ### **Contact**
-For questions or contributions, please reach out to Jon Schultz (jonathan.schultz@duke.edu)
+For questions or contributions, please reach out to Jon Schultz (jschult3@nccu.edu)
