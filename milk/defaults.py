@@ -116,9 +116,9 @@ def get_defaults():
        
     # General simulation parameters
     default_dict['other'] = {
-        'bath_t1t3_disorder': 1300,  # [cm^-1]
+        'bath_t1t3_disorder': 207,   # rms fluctuation amplitude [cm^-1]
         'bath_t1t3_time': 40,        # [fs]
-        'bath_t2_disorder': 125,     # [cm^-1]
+        'bath_t2_disorder': 20,      # rms fluctuation amplitude [cm^-1]
         'bath_t2_time': 300,         # [fs]
         't2_step': 5,                # [fs]
         't2_points': 10,
