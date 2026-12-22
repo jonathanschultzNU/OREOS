@@ -221,6 +221,9 @@ def monomer_Hamiltonian(p):
         H['H'] = H['H']+np.sum([Hvm[str(i+1)], Hevm[str(i+1)]], axis=0)
   
     H['e'], H['v'] = np.linalg.eig(H['H'].copy())
+    n = int(H['states']/2)
+    H['ground block'] = H['H'][0:n,0:n]
+    H['ground eigenvals'], H['ground eigenvecs'] = np.linalg.eig(H['ground block'])
     H['MU'] = cm_total.transpose()+cm_total   
     H['Hrf'] = H['H'].copy()
       
@@ -229,12 +232,12 @@ def monomer_Hamiltonian(p):
       if  np.matmul(cm_total.transpose(), cm_total)[i,i] > 0:
           H['Hrf'][i,i] = H['Hrf'][i,i] - float(p['e1'])
           
-    # change units      
-    H['Hrf'] = clight*H['Hrf']
-    H['MU'] = clight*H['MU']
+    # change units: cm^-1 -> angular frequency [rad/fs], as the propagators
+    # exp(-i*H*t) require (same convention as the dimer model)
+    H['Hrf'] = (2*pi)*clight*H['Hrf']
+    H['MU'] = (2*pi)*clight*H['MU']
         
     # partition Hamiltonian, Fock, and MU matrices
-    n = int(H['states']/2)
     H['Hgg'] = H['Hrf'][0:n,0:n]
     H['Hee'] = H['Hrf'][n:,n:]
     H['fockgg'] = H['fock'][0:n,0:n]

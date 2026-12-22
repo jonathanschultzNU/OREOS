@@ -53,6 +53,13 @@ python main.py sample
 
 Note that the value you supply for the runname must match the file name of your .txt input file.
 
+### 5. Running the Tests
+The `tests/` folder checks the monomer model against analytic results for a displaced harmonic oscillator. From the repository root:
+
+```bash
+python -m pytest tests
+```
+
 ---
 
 ## Input Parameters
